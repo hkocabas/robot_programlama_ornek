@@ -85,6 +85,13 @@ cd ~/turtlebot_ws
 catkin_make
 ```
 
+For missing dependencies install following two requirements:
+```bash
+sudo apt update
+sudo apt install ros-noetic-gmapping
+sudo apt install ros-noetic-dwa-local-planner
+```
+
 Add following lines into .bashrc file to be able to use this workspace in terminal.
 ```bash
 export TURTLEBOT3_MODEL=burger
@@ -97,26 +104,13 @@ Now, copy our ROS package into the turtlebot_ws directory and compile the worksp
 cp -r /DOWNLOADED_FRONTIER_ROS_PACKAGE_DIR ~/turtlebot_ws/src/
 cd ~/turtlebot_ws
 catkin_make
-source devel/setup.bash
 ```
 
 ---
 
 ## 4. Run
 
-Always pick a robot model first (you already use `burger`):
-
-```bash
-export TURTLEBOT3_MODEL=burger
-```
-
-### Option A — one command (also starts Gazebo)
-
-```bash
-roslaunch frontier_explore frontier_explore_demo.launch
-```
-
-### Option B — the usual two-terminal workflow
+### Run the following two commands to start the simulation:
 
 ```bash
 # Terminal 1: world + robot
@@ -211,4 +205,4 @@ Try `selection_strategy:=largest` to see a different exploration order.
   `stuck_timeout` abandons goals that make no progress.
 * **Exploration stops early** — the map is considered complete once no frontiers
   remain; that is the intended end condition.
-# robot_programlama_ornek
+
