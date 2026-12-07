@@ -1,0 +1,63 @@
+<launch>
+  <!--
+    Frontier exploration stack for TurtleBot3.
+
+    Assumes the robot / Gazebo world is ALREADY running, e.g.:
+        roslaunch turtlebot3_gazebo turtlebot3_world.launch
+    (or use frontier_explore_demo.launch to start everything at once).
+
+    This launch starts:
+      * robot_state_publisher-> base_footprint->base_link->base_scan TF (required!)
+      * gmapping SLAM        -> publishes /map and the map->odom transform
+      * move_base            -> plans and drives to the frontier goals
+      * frontier_explore.py  -> the frontier exploration node
+      * rviz                 -> optional (not required, so closing it is safe)
+  -->
+
+  <!-- Arguments -->
+  <arg name="model" default="$(env TURTLEBOT3_MODEL)" doc="model type [burger, waffle, waffle_pi]"/>
+  <arg name="open_rviz" default="true"/>
+  <arg name="move_forward_only" default="false"/>
+
+  <!-- Robot state: publish base_footprint -> base_link -> base_scan (and the
+       wheel links) transforms from the URDF.
+
+       This is REQUIRED. The Gazebo world launch (turtlebot3_world.launch) only
+       spawns the model and starts Gazebo - it does NOT run robot_state_publisher.
+       Without it the laser frame (base_scan) never gets attached to the TF tree,
+       gmapping drops 100% of /scan messages ("MessageFilter [target=odom]
+       Dropped 100.00%"), no /map is ever produced and the explorer has nothing
+       to do. In the normal TurtleBot3 SLAM workflow this node comes from
+       turtlebot3_slam.launch -> turtlebot3_remote.launch, so we do the same. -->
+  <include file="$(find turtlebot3_bringup)/launch/turtlebot3_remote.launch">
+    <arg name="model" value="$(arg model)"/>
+  </include>
+
+  <!-- SLAM: gmapping builds the occupancy grid and the map->odom transform -->
+  <include file="$(find turtlebot3_slam)/launch/turtlebot3_gmapping.launch">
+    <arg name="model" value="$(arg model)"/>
+  </include>
+
+  <!-- Navigation: move_base consumes /map + /scan and drives the robot -->
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <param name="base_local_planner" value="dwa_local_planner/DWAPlannerROS"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/costmap_common_params_$(arg model).yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/costmap_common_params_$(arg model).yaml" command="load" ns="local_costmap"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/local_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/global_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/move_base_params.yaml" command="load"/>
+    <rosparam file="$(find turtlebot3_navigation)/param/dwa_local_planner_params_$(arg model).yaml" command="load"/>
+    <param name="DWAPlannerROS/min_vel_x" value="0.0" if="$(arg move_forward_only)"/>
+  </node>
+
+  <!-- The frontier explorer node -->
+  <node pkg="frontier_explore" type="frontier_explore.py" name="frontier_explore" output="screen">
+    <rosparam file="$(find frontier_explore)/config/frontier_explore.yaml" command="load"/>
+  </node>
+
+  <!-- RViz with the frontier marker display pre-configured -->
+  <group if="$(arg open_rviz)">
+    <node pkg="rviz" type="rviz" name="rviz" required="false"
+          args="-d $(find frontier_explore)/rviz/frontier_explore.rviz"/>
+  </group>
+</launch>

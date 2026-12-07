@@ -1,0 +1,46 @@
+# Parameters for the frontier_explore node.
+# This file is loaded into the node's private namespace (~) by the launch file.
+
+# Topic that carries the occupancy grid produced by gmapping.
+map_topic: /map
+
+# Frames used to look up the robot pose.
+map_frame: map
+robot_base_frame: base_footprint
+
+# A frontier region must contain at least this many cells to be considered.
+# Raise it (e.g. 20-30) to ignore tiny noisy frontiers; lower it for small worlds.
+minimum_frontier_size: 10
+
+# How to pick among candidate frontiers:
+#   nearest -> the frontier closest (Euclidean) to the robot
+#   largest -> the frontier region with the most cells (reveals the most area)
+selection_strategy: nearest
+
+# How often (Hz) the explorer recomputes frontiers and makes a decision.
+exploration_rate: 1.0
+
+# Abandon a navigation goal that takes longer than this many seconds.
+goal_timeout: 60.0
+
+# A failed goal is skipped for a while if a new candidate is within this
+# radius (metres). Prevents the robot from retrying the same unreachable goal.
+blacklist_radius: 0.5
+
+# Once the robot is within this distance (metres) of the active goal, the
+# frontier is considered explored and the explorer immediately moves on to the
+# next one. Frontier centroids often sit in the costmap's inflated band next to
+# a wall, where move_base can never satisfy its tight (5 cm) xy_goal_tolerance;
+# without this the robot would hover there until goal_timeout.
+goal_reached_tolerance: 0.3
+
+# Safety net: cancel the goal if the robot moves less than stuck_distance
+# (metres) during stuck_timeout (seconds) -- i.e. it is stuck / blocked.
+stuck_timeout: 15.0
+stuck_distance: 0.1
+
+# When exploration finishes, optionally save the final map with map_saver.
+auto_save: false
+
+# Output path prefix for map_saver (without extension). Empty -> ~/frontier_map
+save_map_path: ""
